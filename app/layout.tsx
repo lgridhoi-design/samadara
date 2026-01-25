@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Playfair_Display, Manrope } from "next/font/google";
 import "./globals.css";
-import Navbar from "@/components/navbar/NavbarMain";
-import { Footer } from "@/components/footer/footer";
 import { BackgroundProvider } from "@/components/BackgroundProvider";
+import LayoutWraper from "@/components/layoutaWraper/layoutWraper";
+import SmoothScroll from "@/components/SmoothScroll";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const playfair = Playfair_Display({
+  variable: "--font-playfair",
   subsets: ["latin"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const manrope = Manrope({
+  variable: "--font-manrope",
   subsets: ["latin"],
 });
 
@@ -27,11 +27,12 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className="bg-[#0a0a0a]">
+      <body className={`${playfair.variable} ${manrope.variable} bg-[#050505] text-[#E5D3B3] antialiased`}>
+        <div className="noise-overlay" />
         <BackgroundProvider>
-          <Navbar />
-          {children}
-          <Footer />
+          {/* <SmoothScroll> */}
+            <LayoutWraper>{children}</LayoutWraper>
+          {/* </SmoothScroll> */}
         </BackgroundProvider>
       </body>
     </html>

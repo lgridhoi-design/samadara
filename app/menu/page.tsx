@@ -1,369 +1,266 @@
-"use client"
+"use client";
 
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Card, CardContent, CardFooter } from "@/components/ui/card"
-import { Badge } from "@/shadcn/ui/badge"
-import Image from "next/image"
-import { motion } from "framer-motion"
+import React, { useState, useRef } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import Image from "next/image";
+import { ArrowUpRight, Search } from "lucide-react";
 
-// Custom Color Palette (Avoiding global CSS variables as requested)
-const COLORS = {
-  background: "#050505",
-  cardBg: "#0d0d0d",
-  cardBorder: "#1a1a1a",
-  accent: "#D4AF37", // Gold
-  accentHover: "#FFBF00", // Brighter Gold
-  textPrimary: "#FFFFFF",
-  textSecondary: "#A0A0A0",
-  textMuted: "#666666",
-  badgeBg: "#1a1a1a",
-  divider: "#222222",
-}
+const CATEGORIES = [
+  { id: "all", label: "SEMUA RASA" },
+  { id: "signature", label: "SIGNATURE" },
+  { id: "classic", label: "KLASIK" },
+  { id: "wines", label: "WINE & BUIH" },
+  { id: "coffee", label: "KOPI KURASI" },
+];
+
+const MENU_ITEMS = [
+  {
+    id: 1,
+    name: "Midnight Eclipse",
+    description: "Perpaduan rahasia vodka premium dengan ekstrak bunga telang dan sentuhan citrus.",
+    price: "185",
+    category: "signature",
+    image: "/asset/menujos.jpeg",
+    label: "SIGNATURE",
+  },
+  {
+    id: 2,
+    name: "Golden Hour",
+    description: "Rum berusia 12 tahun yang dipadukan dengan markisa segar dan madu hutan.",
+    price: "195",
+    category: "signature",
+    image: "/asset/menujos.jpeg",
+    label: "POPULER",
+  },
+  {
+    id: 3,
+    name: "Velvet Night",
+    description: "Whiskey dengan aroma ceri hitam yang diasapi menggunakan kayu ek pilihan.",
+    price: "210",
+    category: "signature",
+    image: "/asset/news.jpeg",
+    label: "REKOMENDASI",
+  },
+  {
+    id: 4,
+    name: "Old Fashioned",
+    description: "Bourbon klasik dengan rahasia angostura dan kulit jeruk segar.",
+    price: "145",
+    category: "classic",
+    image: "/asset/about1.jpeg",
+    label: "KLASIK ABADI",
+  },
+  {
+    id: 5,
+    name: "Cloudy Bay",
+    description: "Sauvignon Blanc dari jurang Selandia Baru yang segar dan tropis.",
+    price: "850",
+    category: "wines",
+    image: "/asset/about2.jpeg",
+    label: "IMPORT",
+  },
+];
 
 export default function MenuPage() {
-  return (
-    <div 
-      className="min-h-screen p-6 md:p-12 pb-32 relative overflow-hidden"
-      style={{ 
-        background: `
-          radial-gradient(circle at 20% 10%, rgba(212, 175, 55, 0.05) 0%, transparent 25%),
-          radial-gradient(circle at 80% 30%, rgba(212, 175, 55, 0.03) 0%, transparent 30%),
-          radial-gradient(circle at 40% 80%, rgba(212, 175, 55, 0.04) 0%, transparent 35%),
-          linear-gradient(to bottom, ${COLORS.background} 0%, #0a0a0a 50%, ${COLORS.background} 100%)
-        `,
-        color: COLORS.textPrimary, 
-        fontFamily: "'Inter', sans-serif" 
-      }}
-    >
-      {/* Decorative elements */}
-      <div className="absolute inset-0 opacity-[0.02] pointer-events-none" 
-           style={{ 
-             backgroundImage: `repeating-linear-gradient(0deg, transparent, transparent 2px, ${COLORS.divider} 2px, ${COLORS.divider} 4px)`,
-             backgroundSize: "100% 4px"
-           }} 
-      />
-      
-      {/* Subtle noise texture */}
-      <div className="absolute inset-0 opacity-[0.015] pointer-events-none mix-blend-overlay"
-           style={{
-             backgroundImage: "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E\")"
-           }}
-      />
+  const [activeCategory, setActiveCategory] = useState("all");
+  const [searchQuery, setSearchQuery] = useState("");
+  const containerRef = useRef<HTMLDivElement>(null);
 
-      {/* Header Section */}
-      <header className="text-center mb-20 space-y-6 pt-10">
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="flex items-center justify-center gap-3"
-        >
-          <div className="h-[1px] w-8 translate-y-px" style={{ backgroundColor: COLORS.accent }} />
-          <span className="text-[10px] md:text-xs tracking-[0.4em] font-bold uppercase" style={{ color: COLORS.accent }}>
-            Premium Selection
-          </span>
-          <div className="h-[1px] w-8 translate-y-px" style={{ backgroundColor: COLORS.accent }} />
-        </motion.div>
+  React.useEffect(() => {
+    if (!containerRef.current) return;
+    
+    // Import dynamically if needed, or just standard import
+    // Since we are client side we can assume gsap is available if installed
+    import("gsap").then((gsapModule) => {
+        const gsap = gsapModule.default;
         
-        <motion.h1 
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-          className="text-6xl md:text-8xl font-serif tracking-tight"
-          style={{ 
-            color: COLORS.accent,
-            textShadow: "0 0 30px rgba(212, 175, 55, 0.15)",
-            fontFamily: "Georgia, 'Times New Roman', Times, serif"
-          }}
-        >
-          SAMADARA
-        </motion.h1>
+        const ctx = gsap.context(() => {
+            // Ambient Orbs Animation
+            gsap.to(".menu-orb", {
+                x: "random(-100, 100)",
+                y: "random(-100, 100)",
+                scale: "random(0.8, 1.2)",
+                duration: "random(10, 20)",
+                repeat: -1,
+                yoyo: true,
+                ease: "sine.inOut",
+                stagger: {
+                    amount: 5,
+                    from: "random"
+                }
+            });
 
-        <motion.p 
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.2 }}
-          className="max-w-xl mx-auto text-sm md:text-base leading-relaxed font-light italic"
-          style={{ color: COLORS.textSecondary }}
-        >
-          "Where every sip tells a story of elegance and mystery."
-        </motion.p>
+            // Interactive Parallax on Mouse Move
+            const handleMouseMove = (e: MouseEvent) => {
+                const x = (e.clientX / window.innerWidth - 0.5) * 50;
+                const y = (e.clientY / window.innerHeight - 0.5) * 50;
+                
+                gsap.to(".menu-bg-container", {
+                    x: x,
+                    y: y,
+                    duration: 1,
+                    ease: "power2.out"
+                });
+            };
+
+            window.addEventListener("mousemove", handleMouseMove);
+            return () => window.removeEventListener("mousemove", handleMouseMove);
+
+        }, containerRef);
+    });
+  }, []);
+
+  const filteredItems = MENU_ITEMS.filter((item) => {
+    const matchesCategory = activeCategory === "all" || item.category === activeCategory;
+    const matchesSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase());
+    return matchesCategory && matchesSearch;
+  });
+
+  return (
+    <main ref={containerRef} className="relative min-h-screen pt-32 pb-40 px-6 md:px-12 bg-[#050505] text-champagne overflow-hidden">
+      
+      {/* --- GSAP ANIMATED BACKGROUND --- */}
+      <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
+        <div className="menu-bg-container absolute inset-0">
+            {/* Architectural Grid Overlay */}
+            <div className="absolute inset-0 bg-[linear-gradient(to_right,#C5A05910_1px,transparent_1px),linear-gradient(to_bottom,#C5A05910_1px,transparent_1px)] bg-[size:100px_100px] mask-image-[radial-gradient(ellipse_at_center,black,transparent)] opacity-20" />
+            
+            {/* Ambient Orbs */}
+            <div className="menu-orb absolute top-[10%] left-[20%] w-[30vw] h-[30vw] bg-amber-600/10 blur-[120px] rounded-full mix-blend-screen" />
+            <div className="menu-orb absolute bottom-[20%] right-[10%] w-[40vw] h-[40vw] bg-yellow-900/10 blur-[150px] rounded-full mix-blend-screen" />
+            <div className="menu-orb absolute top-[40%] left-[60%] w-[25vw] h-[25vw] bg-[#C5A059]/5 blur-[100px] rounded-full mix-blend-screen" />
+        </div>
+        
+        {/* Vignette */}
+        <div className="absolute inset-0 bg-radial-gradient from-transparent to-[#050505] opacity-80" />
+      </div>
+
+      <div className="relative z-10">
+      
+      {/* Header: Editorial Style */}
+      <header className="container mx-auto mb-32 border-b border-gold/10 pb-20">
+        <div className="grid lg:grid-cols-12 gap-12 items-end">
+          <div className="lg:col-span-8">
+            <motion.span
+              initial={{ opacity: 0, letterSpacing: "1em" }}
+              animate={{ opacity: 1, letterSpacing: "0.5em" }}
+              className="text-gold text-[10px] font-black uppercase mb-8 block"
+            >
+              KURAS RASA — SAMADARA
+            </motion.span>
+            <h1 className="text-[12vw] md:text-[8vw] font-serif font-black italic tracking-tighter leading-[0.8]">
+              OUR <br /> <span className="text-gold">TASTE.</span>
+            </h1>
+          </div>
+          <div className="lg:col-span-4 max-w-xs space-y-8">
+            <p className="text-sm text-champagne/40 italic leading-relaxed border-l border-gold/20 pl-6">
+              "Koleksi minuman yang dikurasi dengan presisi arsitektural, dirancang untuk melengkapi setiap momen Anda."
+            </p>
+            <div className="relative group">
+              <Search className="absolute left-0 top-1/2 -translate-y-1/2 w-4 h-4 text-gold/40 group-focus-within:text-gold transition-colors" />
+              <input 
+                type="text" 
+                placeholder="CARI RASA..."
+                className="w-full bg-transparent border-b border-gold/10 py-3 pl-8 text-[10px] font-black tracking-widest uppercase outline-none focus:border-gold transition-all"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+            </div>
+          </div>
+        </div>
       </header>
 
-      {/* Navigation / Filters */}
-      <Tabs defaultValue="all" className="w-full max-w-6xl mx-auto">
-        <div className="flex justify-center mb-16 px-4">
-          <TabsList 
-            className="flex flex-wrap h-auto justify-center gap-3 p-2 rounded-2xl border"
-            style={{ backgroundColor: "rgba(255,255,255,0.03)", borderColor: COLORS.divider }}
-          >
-            <MenuTabTrigger value="all" label="All" />
-            <MenuTabTrigger value="signature" label="Signature" icon="✨" />
-            <MenuTabTrigger value="classic" label="Classic" icon="🍸" />
-            <MenuTabTrigger value="wines" label="Wines" icon="🍷" />
-            <MenuTabTrigger value="champagne" label="Sparkling" icon="🥂" />
-          </TabsList>
-        </div>
-
-        <TabsContent value="all" className="mt-0 space-y-32">
-          <MenuSections />
-        </TabsContent>
-        <TabsContent value="signature" className="mt-0">
-          <SignatureCocktails />
-        </TabsContent>
-        <TabsContent value="classic" className="mt-0">
-          <ClassicCocktails />
-        </TabsContent>
-        <TabsContent value="wines" className="mt-0">
-          <Wines />
-        </TabsContent>
-        <TabsContent value="champagne" className="mt-0">
-          <div className="text-center py-32 border border-dashed rounded-3xl" style={{ borderColor: COLORS.divider }}>
-            <span className="text-4xl block mb-4">🥂</span>
-            <h3 className="text-xl font-serif italic mb-2">Champagne & Sparkling</h3>
-            <p className="text-sm" style={{ color: COLORS.textMuted }}>Our premium bubbles are being chilled. Stay tuned.</p>
+      {/* Filter Section: Sticky Sidebar Style on Large Screens */}
+      <div className="container mx-auto grid lg:grid-cols-12 gap-20">
+        
+        <aside className="lg:col-span-3 space-y-12 lg:sticky lg:top-32 h-fit">
+          <div className="space-y-6">
+            <span className="text-[9px] font-black tracking-[0.4em] text-gold/40 uppercase block">KATEGORI</span>
+            <nav className="flex flex-col gap-6">
+              {CATEGORIES.map((cat) => (
+                <button
+                  key={cat.id}
+                  onClick={() => setActiveCategory(cat.id)}
+                  className={`group flex items-center justify-between text-xs font-bold tracking-[0.2em] transition-all ${
+                    activeCategory === cat.id ? "text-gold" : "text-champagne/40 hover:text-champagne"
+                  }`}
+                >
+                  {cat.label}
+                  <div className={`h-[1px] bg-gold transition-all duration-500 ${activeCategory === cat.id ? "w-8" : "w-0 group-hover:w-4"}`} />
+                </button>
+              ))}
+            </nav>
           </div>
-        </TabsContent>
-      </Tabs>
-    </div>
-  )
-}
 
-function MenuTabTrigger({ value, label, icon }: { value: string, label: string, icon?: string }) {
-  return (
-    <TabsTrigger 
-      value={value}
-      className="data-[state=active]:bg-[#D4AF37] data-[state=active]:text-black data-[state=active]:shadow-lg rounded-xl px-5 py-2.5 text-xs md:text-sm font-medium transition-all duration-500 flex items-center gap-2 border-none ring-0 focus:ring-0"
-      style={{ 
-        color: COLORS.textPrimary,
-        backgroundColor: "transparent",
-      }}
-    >
-      {icon && <span className="text-base group-data-[state=active]:opacity-100 opacity-60 transition-opacity">{icon}</span>}
-      {label}
-    </TabsTrigger>
-  )
-}
+          <div className="pt-12 border-t border-gold/10 hidden lg:block">
+            <p className="text-[9px] text-gold/30 font-bold uppercase leading-relaxed tracking-widest">
+              SEMUA HARGA DALAM RIBUAN (K). <br /> HARGA BELUM TERMASUK PAJAK & LAYANAN.
+            </p>
+          </div>
+        </aside>
 
-function SectionHeader({ title, icon }: { title: string, icon: string }) {
-  return (
-    <motion.div 
-      initial={{ opacity: 0, x: -20 }}
-      whileInView={{ opacity: 1, x: 0 }}
-      viewport={{ once: true }}
-      className="relative flex items-center gap-5 mb-12"
-    >
-      <div className="flex items-center justify-center w-12 h-12 rounded-full border border-gold/20" style={{ backgroundColor: "rgba(212, 175, 55, 0.05)", borderColor: "rgba(212, 175, 55, 0.2)" }}>
-        <span className="text-2xl">{icon}</span>
-      </div>
-      <h2 
-        className="text-3xl md:text-4xl font-serif tracking-tight"
-        style={{ fontFamily: "Georgia, serif", color: COLORS.textPrimary }}
-      >
-        {title}
-      </h2>
-      <div className="flex-grow h-[1px]" style={{ backgroundColor: COLORS.divider }} />
-    </motion.div>
-  )
-}
+        {/* Menu Grid */}
+        <div className="lg:col-span-9">
+          <motion.div 
+            layout
+            className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8"
+          >
+            <AnimatePresence mode="popLayout">
+              {filteredItems.map((item) => (
+                <MenuCard key={item.id} item={item} />
+              ))}
+            </AnimatePresence>
+          </motion.div>
 
-function MenuSections() {
-  return (
-    <div className="space-y-32">
-      <SignatureCocktails />
-      <ClassicCocktails />
-      <Wines />
-    </div>
-  )
-}
-
-function SignatureCocktails() {
-  const cocktails = [
-    {
-      name: "Midnight Eclipse",
-      description: "Vodka, blue curacao, butterfly pea flower, lime, topped with edible gold",
-      price: "185.000",
-      image: "/asset/menujos.jpeg",
-      popular: true
-    },
-    {
-      name: "Golden Hour",
-      description: "Aged rum, passion fruit, honey syrup, champagne float",
-      price: "195.000",
-      image: "/asset/menujos.jpeg",
-      popular: true,
-    },
-    {
-      name: "Velvet Night",
-      description: "Whiskey, dark cherry, bitters, smoked with oak",
-      price: "210.000",
-      image: "/images/velvet-night.jpg",
-    },
-    {
-      name: "Neon Dreams",
-      description: "Gin, elderflower, cucumber, tonic, LED ice cube",
-      price: "175.000",
-      image: "/images/neon-dreams.jpg",
-    },
-  ]
-
-  return (
-    <section className="max-w-6xl mx-auto px-4">
-      <SectionHeader title="Signature Cocktails" icon="✨" />
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-        {cocktails.map((cocktail, index) => (
-          <MenuCard key={index} {...cocktail} />
-        ))}
-      </div>
-    </section>
-  )
-}
-
-function ClassicCocktails() {
-  const cocktails = [
-    {
-      name: "Old Fashioned",
-      description: "Bourbon, angostura bitters, sugar, orange peel",
-      price: "145.000",
-      image: "/images/old-fashioned.jpg",
-    },
-    {
-      name: "Espresso Martini",
-      description: "Vodka, fresh espresso, coffee liqueur",
-      price: "155.000",
-      image: "/images/espresso-martini.jpg",
-      popular: true,
-    },
-    {
-      name: "Mojito",
-      description: "White rum, fresh mint, lime, soda water",
-      price: "135.000",
-      image: "/images/mojito.jpg",
-    },
-    {
-      name: "Margarita",
-      description: "Tequila, triple sec, fresh lime, salt rim",
-      price: "140.000",
-      image: "/images/margarita.jpg",
-    },
-  ]
-
-  return (
-    <section className="max-w-6xl mx-auto px-4">
-      <SectionHeader title="Classic Cocktails" icon="🍸" />
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-        {cocktails.map((cocktail, index) => (
-          <MenuCard key={index} {...cocktail} />
-        ))}
-      </div>
-    </section>
-  )
-}
-
-function Wines() {
-  const wines = [
-    {
-      name: "Chateau Margaux",
-      description: "2015 Bordeaux with notes of blackcurrant and cedar",
-      price: "3.500.000",
-      image: "/images/chateau-margaux.jpg",
-    },
-    {
-      name: "Cloudy Bay",
-      description: "Crisp New Zealand Sauvignon Blanc with citrus and tropical notes",
-      price: "850.000",
-      image: "/images/cloudy-bay.jpg",
-    },
-  ]
-
-  return (
-    <section className="max-w-6xl mx-auto px-4">
-      <SectionHeader title="Wines" icon="🍷" />
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-        {wines.map((wine, index) => (
-          <MenuCard key={index} {...wine} />
-        ))}
-      </div>
-    </section>
-  )
-}
-
-interface MenuCardProps {
-  name: string
-  description: string
-  price: string
-  image: string
-  popular?: boolean
-}
-
-function MenuCard({ name, description, price, image, popular }: MenuCardProps) {
-  return (
-    <motion.div
-      whileHover={{ y: -6 }}
-      transition={{ duration: 0.2, ease: "easeOut" }}
-      className="group"
-    >
-      <Card 
-        className="overflow-hidden border transition-all duration-500 flex flex-col h-full rounded-2xl shadow-2xl relative"
-        style={{ 
-          backgroundColor: COLORS.cardBg, 
-          borderColor: COLORS.cardBorder,
-        }}
-      >
-        {/* Taller image with compact description */}
-        <div className="relative h-96 w-full overflow-hidden" style={{ backgroundColor: "rgba(0,0,0,0.2)" }}>
-          <Image
-            src={image}
-            alt={name}
-            fill
-            className="object-contain transition-opacity duration-700"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0d0d0d] via-transparent to-transparent opacity-20" />
-          
-          {popular && (
-            <div 
-              className="absolute top-4 right-4 px-2 py-0.5 rounded-full text-[9px] uppercase tracking-widest font-bold shadow-lg"
-              style={{ backgroundColor: COLORS.accent, color: "black" }}
-            >
-              Popular
+          {filteredItems.length === 0 && (
+            <div className="py-40 text-center">
+              <p className="font-serif italic text-2xl text-champagne/20">Rasa yang Anda cari sedang bersembunyi...</p>
             </div>
           )}
         </div>
 
-        <CardContent className="p-3 flex-grow space-y-1 relative">
-          <h3 
-            className="text-base font-serif tracking-wide group-hover:text-[#D4AF37] transition-colors"
-            style={{ color: COLORS.textPrimary }}
-          >
-            {name}
-          </h3>
-          
-          <p 
-            className="text-[10px] leading-snug line-clamp-2 font-medium"
-            style={{ color: COLORS.textSecondary }}
-          >
-            {description}
-          </p>
-        </CardContent>
+      </div>
+      </div>
+    </main>
+  );
+}
 
-        <CardFooter 
-          className="px-3 py-2 flex justify-end items-end border-t"
-          style={{ borderColor: COLORS.cardBorder }}
-        >
-          <div className="text-right">
-            <div className="text-[10px] uppercase tracking-widest font-bold mb-0.5" style={{ color: COLORS.textMuted }}>Price</div>
-            <div 
-              className="text-base font-bold tracking-tight"
-              style={{ color: COLORS.accent }}
-            >
-              <span className="text-[10px] mr-1 opacity-60 italic">Rp</span>{price}
-            </div>
-          </div>
-        </CardFooter>
+function MenuCard({ item }: { item: any }) {
+  return (
+    <motion.div
+      layout
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.95 }}
+      whileHover={{ y: -10 }}
+      className="group"
+    >
+      <div className="relative aspect-[3/4] overflow-hidden rounded-2xl border border-gold/10 bg-void mb-6 shadow-2xl transition-all duration-700 group-hover:border-gold/40">
+        <Image 
+          src={item.image} 
+          alt={item.name} 
+          fill 
+          className="object-cover group-hover:scale-105 transition-all duration-1000"
+        />
         
-        {/* Subtle glow effect on hover */}
-        <div className="absolute inset-0 border-2 border-transparent group-hover:border-gold/20 rounded-2xl transition-all duration-500 pointer-events-none" 
-             style={{ boxShadow: "inset 0 0 20px rgba(212,175,55,0)" }} />
-      </Card>
+        {/* Card Overlay */}
+        <div className="absolute inset-x-0 bottom-0 p-8 flex flex-col justify-end bg-gradient-to-t from-background via-background/40 to-transparent">
+          <span className="text-gold text-[8px] font-black tracking-[0.3em] uppercase mb-4 origin-left scale-75 opacity-0 group-hover:opacity-100 group-hover:scale-100 transition-all duration-500">
+            {item.label}
+          </span>
+          <h3 className="text-2xl font-serif font-black italic tracking-tighter leading-none group-hover:text-gold transition-colors">
+            {item.name}
+          </h3>
+          <div className="mt-6 flex items-center justify-between border-t border-gold/10 pt-4">
+             <span className="text-[10px] font-black tracking-widest text-gold">{item.price} K</span>
+             <ArrowUpRight className="w-4 h-4 text-gold/40 group-hover:text-gold group-hover:translate-x-1 group-hover:-translate-y-1 transition-all" />
+          </div>
+        </div>
+      </div>
+
+      <p className="text-[11px] text-champagne/30 leading-relaxed italic line-clamp-2 px-2">
+        "{item.description}"
+      </p>
     </motion.div>
-  )
+  );
 }

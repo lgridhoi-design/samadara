@@ -1,19 +1,22 @@
 "use client";
 
-import { useState, useCallback, useEffect, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   ChevronLeft,
   ChevronRight,
-  Calendar,
   Clock,
-  Info,
-  X,
   MapPin,
   ArrowRight,
+  X,
+  Calendar
 } from "lucide-react";
+import Image from "next/image";
 import { Button } from "@/shadcn/ui/button";
-import { motion, AnimatePresence, Variants } from "framer-motion";
-import { useBackground } from "@/components/BackgroundProvider";
+import { motion, AnimatePresence } from "framer-motion";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+gsap.registerPlugin(ScrollTrigger);
 
 interface SlideItem {
   id: number;
@@ -34,8 +37,7 @@ const newsEvents: SlideItem[] = [
   {
     id: 1,
     title: "Acoustic Sessions",
-    description:
-      "Experience an intimate evening with Ardhito Pramono performing his greatest hits live at Samadara Space. A night filled with soulful melodies and jazz-pop vibes that will leave you spellbound.",
+    description: "Experience an intimate evening with Ardhito Pramono performing his greatest hits live at Samadara Space. A night filled with soulful melodies and jazz-pop vibes.",
     date: "18",
     day: "SAT",
     month: "JAN",
@@ -49,8 +51,7 @@ const newsEvents: SlideItem[] = [
   {
     id: 2,
     title: "Jazz Night",
-    description:
-      "The Jakarta Quartet brings smooth jazz vibes to our cozy lounge. Perfect for a relaxing weekend with friends and family. Enjoy the finest selection of jazz standards in a sophisticated atmosphere.",
+    description: "The Jakarta Quartet brings smooth jazz vibes to our cozy lounge. Perfect for a relaxing weekend with friends and family in a sophisticated atmosphere.",
     date: "24",
     day: "SAT",
     month: "JAN",
@@ -64,8 +65,7 @@ const newsEvents: SlideItem[] = [
   {
     id: 3,
     title: "Electronic Beats",
-    description:
-      "Dance the night away with the best electronic music DJs in town. A high-energy event featuring cutting-edge sound systems and immersive visual displays for an unforgettable nightlife experience.",
+    description: "Dance the night away with the best electronic music DJs in town. A high-energy event featuring cutting-edge sound systems and immersive visual displays.",
     date: "26",
     day: "SUN",
     month: "JAN",
@@ -78,387 +78,402 @@ const newsEvents: SlideItem[] = [
   },
   {
     id: 4,
-    title: "Electronic Beats",
-    description:
-      "Dance the night away with the best electronic music DJs in town. A high-energy event featuring cutting-edge sound systems and immersive visual displays for an unforgettable nightlife experience.",
-    date: "26",
-    day: "SUN",
+    title: "Karaoke Night",
+    description: "Express your soul through songs. Join our weekly karaoke session where every voice find its stage and every emotion find its melody.",
+    date: "28",
+    day: "TUE",
     month: "JAN",
-    time: "10:00 PM",
+    time: "9:00 PM",
     media: "/video/pemanduKaraokeSedih.mp4",
     type: "video",
-    category: "Electronic",
+    category: "Social",
     location: "SAMADARA CLUB",
-    color: "#06B6D4",
+    color: "#A855F7",
   },
 ];
 
 const NewsEventSlider = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [showDetails, setShowDetails] = useState(false);
-  const [direction, setDirection] = useState(0);
-  const [isLandscape, setIsLandscape] = useState(false);
-  const imageRef = useRef<HTMLImageElement>(null);
-  const { setBgColor } = useBackground();
-
-  const handleImageLoad = (e: React.SyntheticEvent<HTMLImageElement>) => {
-    const { naturalWidth, naturalHeight } = e.currentTarget;
-    setIsLandscape(naturalWidth > naturalHeight);
-  };
-
+  const [isMounted, setIsMounted] = useState(false);
+  const [particles, setParticles] = useState<{ top: string; left: string; opacity: number }[]>([]);
+  const sectionRef = useRef<HTMLElement>(null);
+  const bgTextRef = useRef<HTMLDivElement>(null);
+  
+  // --- TRANSITION ANIMATION ---
   useEffect(() => {
-    if (newsEvents[currentIndex].type === "video") {
-      setIsLandscape(true);
-    }
-    setBgColor("#151515");
-  }, [currentIndex, setBgColor]);
+    const ctx = gsap.context(() => {
+      // Reveal Text
+      gsap.fromTo(".event-text-item", 
+        { y: 30, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.8, stagger: 0.1, ease: "power3.out" }
+      );
 
-  const paginate = useCallback((newDirection: number) => {
-    setDirection(newDirection);
-    setCurrentIndex((prevIndex) => {
-      let nextIndex = prevIndex + newDirection;
-      if (nextIndex >= newsEvents.length) nextIndex = 0;
-      if (nextIndex < 0) nextIndex = newsEvents.length - 1;
-      return nextIndex;
-    });
-    setShowDetails(false);
+      // Reveal Media
+      gsap.fromTo(".event-media-item",
+        { scale: 0.9, opacity: 0, filter: "blur(20px)" },
+        { scale: 1, opacity: 1, filter: "blur(0px)", duration: 1.2, ease: "expo.out" }
+      );
+
+      // Background Text Fade/Slide
+      gsap.fromTo(bgTextRef.current,
+        { x: 100, opacity: 0 },
+        { x: 0, opacity: 0.03, duration: 2, ease: "power4.out" }
+      );
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, [currentIndex]);
+
+  // --- INTERACTIVE BACKGROUND (Neural Web & Scanners) ---
+  useEffect(() => {
+    setIsMounted(true);
+    setParticles([...Array(25)].map(() => ({
+      top: `${Math.random() * 100}%`,
+      left: `${Math.random() * 100}%`,
+      opacity: Math.random() * 0.4
+    })));
+
+    const ctx = gsap.context(() => {
+        // Floating Orbs Idle
+        gsap.to(".event-orb", {
+            x: "random(-100, 100)",
+            y: "random(-100, 100)",
+            duration: 15,
+            repeat: -1,
+            yoyo: true,
+            ease: "sine.inOut"
+        });
+
+        // Periodic Scanner Sweeps
+        const sweepLines = () => {
+            gsap.fromTo(".event-scanner-h", 
+                { top: "-10%", opacity: 0 },
+                { top: "110%", opacity: 0.5, duration: 4, ease: "power1.inOut", stagger: 2, repeat: -1 }
+            );
+            gsap.fromTo(".event-scanner-v", 
+                { left: "-10%", opacity: 0 },
+                { left: "110%", opacity: 0.5, duration: 6, ease: "power1.inOut", stagger: 3, repeat: -1 }
+            );
+        };
+        sweepLines();
+
+        // 3D Geometry Rotation
+        gsap.to(".event-geometry", {
+            rotateX: 360,
+            rotateY: 360,
+            duration: 20,
+            repeat: -1,
+            ease: "none"
+        });
+
+        // Mouse Parallax & Deep Interaction
+        const handleMouseMove = (e: MouseEvent) => {
+            const { clientX, clientY } = e;
+            const xPos = (clientX / window.innerWidth - 0.5);
+            const yPos = (clientY / window.innerHeight - 0.5);
+
+            // Move Orbs
+            gsap.to(".event-orb", {
+                x: xPos * 150,
+                y: yPos * 150,
+                duration: 2,
+                ease: "power2.out"
+            });
+
+            // Tilt Geometries
+            gsap.to(".event-geometry-container", {
+                x: xPos * 60,
+                y: yPos * 60,
+                rotateY: xPos * 20,
+                rotateX: -yPos * 20,
+                duration: 1.5,
+                ease: "power2.out"
+            });
+
+            // Move Background Text
+            gsap.to(bgTextRef.current, {
+                x: -xPos * 80,
+                y: -yPos * 50,
+                duration: 2,
+                ease: "power2.out"
+            });
+
+            // "Neural" Particles - Converge toward mouse
+            gsap.to(".event-particle", {
+                x: xPos * 40,
+                y: yPos * 40,
+                stagger: {
+                    each: 0.02,
+                    from: "center"
+                },
+                duration: 1.2,
+                ease: "power1.out"
+            });
+        };
+
+        window.addEventListener("mousemove", handleMouseMove);
+        return () => window.removeEventListener("mousemove", handleMouseMove);
+    }, sectionRef);
+    return () => ctx.revert();
   }, []);
 
-  const goToSlide = useCallback(
-    (index: number) => {
-      setDirection(index > currentIndex ? 1 : -1);
-      setCurrentIndex(index);
-      setShowDetails(false);
-    },
-    [currentIndex]
-  );
+  const paginate = (newDirection: number) => {
+    setCurrentIndex((prev) => {
+      let next = prev + newDirection;
+      if (next >= newsEvents.length) next = 0;
+      if (next < 0) next = newsEvents.length - 1;
+      return next;
+    });
+  };
 
   const currentSlide = newsEvents[currentIndex];
 
-  const variants: Variants = {
-    enter: (direction: number) => ({
-      x: direction > 0 ? 500 : -500,
-      opacity: 0,
-      scale: 1.05,
-      filter: "blur(10px)",
-    }),
-    center: {
-      zIndex: 1,
-      x: 0,
-      opacity: 1,
-      scale: 1,
-      filter: "blur(0px)",
-      transition: {
-        x: { type: "spring", stiffness: 200, damping: 25 },
-        opacity: { duration: 0.6 },
-        scale: { duration: 0.8, ease: "easeOut" },
-      },
-    },
-    exit: (direction: number) => ({
-      zIndex: 0,
-      x: direction < 0 ? 500 : -500,
-      opacity: 0,
-      scale: 0.95,
-      filter: "blur(10px)",
-      transition: {
-        x: { type: "spring", stiffness: 200, damping: 25 },
-        opacity: { duration: 0.4 },
-      },
-    }),
-  };
-
   return (
-    <section className="relative w-full h-[100dvh] overflow-hidden bg-transparent text-white selection:bg-primary selection:text-black">
-      {/* Background Masks */}
-      <div className="absolute top-0 left-0 right-0 h-8 bg-gradient-to-b from-[#0a0a0a] to-transparent z-20 pointer-events-none" />
-      <div className="absolute bottom-0 left-0 right-0 h-8 bg-gradient-to-t from-[#0a0a0a] to-transparent z-20 pointer-events-none" />
+    <section ref={sectionRef} className="relative w-full h-screen bg-[#050505] overflow-hidden text-white selection:bg-primary">
+      
+      {/* --- HYPER-INTERACTIVE BACKGROUND LAYER --- */}
+      <div className="absolute inset-0 z-0 pointer-events-none">
+         {/* Parallax Background Text */}
+         <div 
+            ref={bgTextRef}
+            className="absolute inset-0 flex items-center justify-center whitespace-nowrap overflow-hidden select-none pointer-events-none"
+         >
+            <span className="text-[25vw] font-black uppercase italic leading-none text-white opacity-[0.02] tracking-tighter">
+                {currentSlide.title}
+            </span>
+         </div>
 
-      {/* Dynamic Background Ambience */}
-      <AnimatePresence initial={false} custom={direction}>
-        <motion.div
-          key={`bg-${currentIndex}`}
-          custom={direction}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 0.6 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 1.5 }}
-          className="absolute inset-0 z-0 scale-110"
-          style={{
-            backgroundImage:
-              currentSlide.type === "image"
-                ? `url(${currentSlide.media})`
-                : "none",
-            backgroundPosition: "center",
-            backgroundSize: "cover",
-            filter: "blur(50px) brightness(0.75)",
-          }}
-        />
-        <motion.div
-          key={`tint-${currentIndex}`}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 0.1 }}
-          exit={{ opacity: 0 }}
-          className="absolute inset-0 z-[1] pointer-events-none"
-          style={{ backgroundColor: (currentSlide as any).color }}
-        />
-      </AnimatePresence>
+         {/* Scanning Lasers */}
+         <div className="event-scanner-h absolute left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-primary/20 to-transparent blur-[1px]" />
+         <div className="event-scanner-v absolute top-0 w-[1px] h-full bg-gradient-to-b from-transparent via-primary/20 to-transparent blur-[1px]" />
 
-      {/* Main Content Area */}
-      <div className="relative z-10 w-full h-full flex flex-col md:flex-row items-stretch justify-between px-6 md:px-10 lg:px-24 py-8 md:py-12 lg:py-14">
-        
-        {/* =========================================================
-            LEFT SIDE - PROFESSIONAL DESCRIPTION LAYOUT
-           ========================================================= */}
-        <div className="w-full md:w-[45%] xl:w-[40%] flex flex-col justify-center order-2 md:order-1 relative z-20 h-full">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={currentSlide.id}
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -30 }}
-              transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-              className="flex flex-col gap-8"
-            >
-              {/* Category Badge */}
-              <div className="flex items-center gap-3">
-                <div className="h-[2px] w-10 bg-primary" />
-                <span className="text-primary text-[10px] font-black uppercase tracking-[0.4em]">
-                  {currentSlide.category}
-                </span>
-              </div>
-
-              {/* Event Title - Prominent */}
-              <div className="space-y-4">
-                <h2 className="text-4xl lg:text-6xl xl:text-7xl font-black uppercase tracking-tighter leading-[0.85] text-white">
-                  {currentSlide.title}
-                </h2>
-              </div>
-
-              {/* Description - Larger & More Prominent */}
-              <div className="bg-white/5 border border-white/10 rounded-2xl p-6 backdrop-blur-sm">
-                <p className="text-base lg:text-lg text-white/80 leading-relaxed font-medium">
-                  {currentSlide.description}
-                </p>
-              </div>
-
-              {/* Event Metadata - Clean Cards */}
-              <div className="grid grid-cols-1 gap-4">
-                {/* Date & Time Card */}
-                <div className="flex items-center gap-5 bg-white/5 border border-white/10 rounded-xl p-5 backdrop-blur-sm">
-                  <div className="flex flex-col items-center justify-center w-16 h-16 bg-primary/10 border border-primary/30 rounded-lg shrink-0">
-                    <span className="text-[9px] uppercase font-bold text-primary/70 tracking-wider">
-                      {currentSlide.month}
-                    </span>
-                    <span className="text-2xl font-black text-primary leading-none">
-                      {currentSlide.date}
-                    </span>
-                  </div>
-                  <div className="flex flex-col flex-1">
-                    <span className="text-[10px] uppercase tracking-widest text-white/50 font-bold mb-1">
-                      Schedule
-                    </span>
-                    <div className="flex items-baseline gap-3">
-                      <span className="text-sm font-black uppercase tracking-wide text-white">
-                        {currentSlide.day}
-                      </span>
-                      <div className="flex items-center gap-2 text-white/70">
-                        <Clock size={14} className="text-primary" />
-                        <span className="text-sm font-bold">
-                          {currentSlide.time}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Location Card */}
-                <div className="flex items-center gap-5 bg-white/5 border border-white/10 rounded-xl p-5 backdrop-blur-sm">
-                  <div className="w-16 h-16 bg-primary/10 border border-primary/30 rounded-lg flex items-center justify-center shrink-0">
-                    <MapPin size={24} className="text-primary" />
-                  </div>
-                  <div className="flex flex-col flex-1">
-                    <span className="text-[10px] uppercase tracking-widest text-white/50 font-bold mb-1">
-                      Venue
-                    </span>
-                    <span className="text-sm font-black uppercase tracking-wide text-white">
-                      {currentSlide.location}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* CTA Button - Professional */}
-              <div className="pt-4">
-                <button
-                  onClick={() => setShowDetails(true)}
-                  className="group flex items-center gap-4 w-full bg-primary/10 hover:bg-primary border border-primary/30 hover:border-primary rounded-xl p-5 transition-all duration-300"
+         {/* Interactive Orbs */}
+         <div className="event-orb absolute top-[10%] left-[0%] w-[50vw] h-[50vw] bg-primary/10 blur-[180px] rounded-full mix-blend-screen opacity-40" />
+         <div className="event-orb absolute bottom-[0%] right-[0%] w-[60vw] h-[60vw] bg-yellow-900/10 blur-[240px] rounded-full mix-blend-screen opacity-30" />
+         
+         {/* 3D Floating Geometries */}
+         <div className="absolute inset-0 flex items-center justify-center overflow-hidden">
+            {[...Array(3)].map((_, i) => (
+                <div 
+                    key={`geo-${i}`}
+                    className="event-geometry-container absolute"
+                    style={{
+                        top: `${20 + i * 30}%`,
+                        left: `${15 + i * 35}%`,
+                        perspective: "1000px"
+                    }}
                 >
-                  <div className="w-12 h-12 rounded-lg bg-primary/20 group-hover:bg-black/20 flex items-center justify-center transition-all">
-                    <Info size={20} className="text-primary group-hover:text-black transition-colors" />
-                  </div>
-                  <div className="flex flex-col items-start flex-1">
-                    <span className="text-sm font-black uppercase tracking-[0.2em] text-white group-hover:text-black transition-colors">
-                      View Full Details
-                    </span>
-                    <span className="text-[10px] text-white/60 group-hover:text-black/60 uppercase tracking-widest transition-colors">
-                      Tickets & Information
-                    </span>
-                  </div>
-                  <ArrowRight size={20} className="text-primary group-hover:text-black transition-colors" />
-                </button>
-              </div>
-
-              {/* Event Counter - Bottom */}
-              <div className="flex items-center gap-4 text-white/30 text-xs font-bold tracking-[0.3em] pt-4 border-t border-white/5">
-                <span>EVENT {currentIndex + 1}</span>
-                <div className="h-[1px] flex-1 bg-white/10" />
-                <span>OF {newsEvents.length}</span>
-              </div>
-            </motion.div>
-          </AnimatePresence>
-        </div>
-
-        {/* =========================================================
-            RIGHT SIDE - POSTER (TIDAK BERUBAH SAMA SEKALI)
-           ========================================================= */}
-        <div className="w-full md:w-[55%] lg:w-[60%] h-full flex items-center justify-center order-1 md:order-2 relative z-10">
-          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-primary/5 to-transparent blur-[120px] pointer-events-none" />
-
-          <AnimatePresence initial={false} custom={direction} mode="wait">
-            <motion.div
-              key={currentIndex}
-              custom={direction}
-              variants={variants}
-              initial="enter"
-              animate="center"
-              exit="exit"
-              className="relative w-full h-full flex items-center justify-center"
-            >
-              <div className="relative group w-full h-full flex items-center justify-center">
-                {currentSlide.type === "video" ? (
-                  <video
-                    src={currentSlide.media}
-                    autoPlay
-                    loop
-                    muted
-                    playsInline
-                    className="h-full w-full object-contain drop-shadow-[0_40px_100px_rgba(0,0,0,1)] transition-all duration-1000 ease-out"
-                  />
-                ) : (
-                  <img
-                    ref={imageRef}
-                    src={currentSlide.media}
-                    alt={currentSlide.title}
-                    onLoad={handleImageLoad}
-                    className="h-full w-full object-contain drop-shadow-[0_40px_100px_rgba(0,0,0,1)] transition-all duration-1000 ease-out"
-                  />
-                )}
-
-                {/* Visual Accent Glow */}
-                <div
-                  className="absolute inset-0 blur-[200px] opacity-10 pointer-events-none transition-colors duration-1000"
-                  style={{ backgroundColor: (currentSlide as any).color }}
-                />
-              </div>
-            </motion.div>
-          </AnimatePresence>
-        </div>
-      </div>
-
-      {/* Modern Event Navigator (Bottom Floating) */}
-      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 md:left-24 md:translate-x-0 z-50">
-        <div className="bg-black/40 backdrop-blur-2xl border border-white/10 rounded-2xl p-3 flex items-center gap-3 shadow-2xl">
-          <button
-            onClick={() => paginate(-1)}
-            className="w-12 h-12 rounded-xl bg-white/5 flex items-center justify-center hover:bg-primary hover:text-black transition-all"
-          >
-            <ChevronLeft size={20} />
-          </button>
-
-          <div className="hidden md:flex items-center gap-2 px-4">
-            {newsEvents.map((event, idx) => (
-              <button
-                key={event.id}
-                onClick={() => goToSlide(idx)}
-                className={`w-2 h-2 rounded-full transition-all duration-500 ${
-                  idx === currentIndex
-                    ? "bg-primary w-10"
-                    : "bg-white/20 hover:bg-white/50"
-                }`}
-              />
+                    <div className="event-geometry w-24 h-24 border border-white/5 relative transform-style-3d">
+                        <div className="absolute inset-0 border border-primary/10 transform rotateY-90" />
+                        <div className="absolute inset-0 border border-primary/10 transform rotateX-90" />
+                    </div>
+                </div>
             ))}
-          </div>
+         </div>
 
-          <button
-            onClick={() => paginate(1)}
-            className="w-12 h-12 rounded-xl bg-white/5 flex items-center justify-center hover:bg-primary hover:text-black transition-all"
-          >
-            <ChevronRight size={20} />
-          </button>
-        </div>
+         {/* Neural Particle Swarm */}
+         {isMounted && particles.map((p, i) => (
+            <div 
+                key={i}
+                className="event-particle absolute w-[2px] h-[2px] bg-primary/30 rounded-full blur-[1px]"
+                style={p}
+            />
+         ))}
+
+         {/* Architectural Grid */}
+         <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff02_1px,transparent_1px),linear-gradient(to_bottom,#ffffff02_1px,transparent_1px)] bg-[size:80px_80px] opacity-20" />
+         <div className="absolute inset-0 bg-radial-gradient from-transparent via-transparent to-black opacity-80" />
       </div>
 
-      {/* Detail Panel Remains Identical for Consistency */}
+      {/* --- MAIN CONTENT AREA --- */}
+      <div className="relative z-10 w-full h-full">
+        <div className="container mx-auto h-full flex items-center justify-center px-6 md:px-12">
+           <div className="grid lg:grid-cols-12 gap-12 items-center w-full">
+                
+                {/* LEFT: CONTENT (Aesthetic info block) */}
+                <div className="lg:col-span-4 flex flex-col justify-center">
+                    <div className="flex items-center gap-4 text-primary mb-6 event-text-item">
+                        <div className="h-[2px] w-12 bg-primary" />
+                        <span className="text-[10px] font-black uppercase tracking-[0.5em]">{currentSlide.category}</span>
+                    </div>
+                    <h2 className="text-5xl md:text-7xl font-black uppercase tracking-tighter leading-[0.8] mb-8 italic event-text-item">
+                        {currentSlide.title.split(" ")[0]} <br />
+                        <span className="text-primary">{currentSlide.title.split(" ").slice(1).join(" ")}</span>
+                    </h2>
+                    <div className="p-8 border-l-2 border-primary/20 bg-white/5 rounded-r-3xl backdrop-blur-xl mb-10 max-w-sm event-text-item">
+                        <p className="text-base text-white/30 leading-relaxed italic font-light">
+                            "{currentSlide.description}"
+                        </p>
+                    </div>
+                    
+                    <div className="grid grid-cols-1 gap-3 mb-10 event-text-item">
+                        <div className="flex items-center gap-4 bg-white/5 p-4 rounded-xl border border-white/5 backdrop-blur-md">
+                            <Clock className="text-primary w-4 h-4" />
+                            <p className="text-[10px] font-bold uppercase tracking-widest text-white/60">{currentSlide.day}, {currentSlide.time}</p>
+                        </div>
+                        <div className="flex items-center gap-4 bg-white/5 p-4 rounded-xl border border-white/5 backdrop-blur-md">
+                            <MapPin className="text-primary w-4 h-4" />
+                            <p className="text-[10px] font-bold uppercase tracking-widest text-white/60">{currentSlide.location}</p>
+                        </div>
+                    </div>
+
+                    <button 
+                        onClick={() => setShowDetails(true)}
+                        className="group flex items-center gap-6 w-fit h-14 px-8 bg-primary text-black font-black uppercase tracking-[0.2em] rounded-full hover:bg-white transition-all duration-500 event-text-item"
+                    >
+                        <span className="text-[10px] text-black">Get Access</span>
+                        <div className="w-8 h-8 rounded-full border border-black/10 flex items-center justify-center group-hover:rotate-45 transition-transform">
+                            <ArrowRight className="w-4 h-4" />
+                        </div>
+                    </button>
+                </div>
+
+                {/* RIGHT: MEDIA - MAGNIFIED SCALE */}
+                <div className="lg:col-span-8 relative h-[70vh] md:h-[85vh] flex items-center justify-center group event-media-item">
+                    {/* Depth Effects */}
+                    <div className="absolute inset-x-10 bottom-0 h-20 bg-black/90 blur-3xl rounded-full scale-110 opacity-70" />
+                    <div className="absolute inset-0 bg-primary/20 blur-[180px] rounded-full scale-75 group-hover:scale-95 transition-transform duration-[2s]" />
+                    
+                    <div className="relative w-full h-full overflow-visible flex items-center justify-center">
+                        <div className="relative w-full h-full transform transition-transform duration-1000 group-hover:scale-[1.03]">
+                            {currentSlide.media.endsWith(".mp4") ? (
+                                <video 
+                                    src={currentSlide.media} 
+                                    autoPlay 
+                                    loop 
+                                    muted 
+                                    playsInline 
+                                    className="w-full h-full object-contain drop-shadow-[0_80px_120px_rgba(0,0,0,1)]" 
+                                />
+                            ) : (
+                                <Image 
+                                    src={`/${currentSlide.media}`} 
+                                    alt={currentSlide.title} 
+                                    fill 
+                                    className="object-contain drop-shadow-[0_80px_120px_rgba(0,0,0,1)]"
+                                    sizes="(max-width: 768px) 100vw, 80vw"
+                                    priority
+                                />
+                            )}
+                        </div>
+                        
+                        {/* Interactive Date Overlay */}
+                        <div className="absolute top-10 right-10 flex flex-col items-center justify-center w-24 h-24 md:w-32 md:h-32 rounded-[2.5rem] bg-black/60 backdrop-blur-3xl border border-white/10 text-white shadow-3xl opacity-0 group-hover:opacity-100 -translate-y-4 group-hover:translate-y-0 transition-all duration-700">
+                            <span className="text-primary text-[10px] font-black uppercase tracking-[0.6em] mb-2">{currentSlide.month}</span>
+                            <span className="text-5xl font-black italic leading-none">{currentSlide.date}</span>
+                        </div>
+                    </div>
+                </div>
+
+           </div>
+        </div>
+
+        {/* --- REFINED NAVIGATION CONTROLS --- */}
+        <div className="absolute bottom-10 left-12 right-12 z-50 flex items-center justify-between pointer-events-none">
+            
+            <div className="pointer-events-auto bg-black/60 backdrop-blur-3xl border border-white/10 rounded-full p-2 flex items-center gap-2 shadow-2xl">
+                <button
+                    onClick={() => paginate(-1)}
+                    className="w-12 h-12 rounded-full bg-white/5 flex items-center justify-center hover:bg-primary hover:text-black transition-all"
+                >
+                    <ChevronLeft size={20} />
+                </button>
+
+                <div className="hidden md:flex items-center gap-3 px-6">
+                    {newsEvents.map((_, idx) => (
+                        <button
+                            key={idx}
+                            onClick={() => setCurrentIndex(idx)}
+                            className="group flex flex-col items-center gap-2"
+                        >
+                            <div className={`h-[2px] transition-all duration-700 rounded-full ${
+                                idx === currentIndex ? "bg-primary w-12" : "bg-white/10 w-4 group-hover:bg-white/30"
+                            }`} />
+                        </button>
+                    ))}
+                </div>
+
+                <button
+                    onClick={() => paginate(1)}
+                    className="w-12 h-12 rounded-full bg-white/5 flex items-center justify-center hover:bg-primary hover:text-black transition-all"
+                >
+                    <ChevronRight size={20} />
+                </button>
+            </div>
+        </div>
+
+      </div>
+
+      {/* --- DETAIL MODAL --- */}
       <AnimatePresence>
         {showDetails && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="absolute inset-0 z-50 flex items-center justify-center p-4 md:p-6 bg-black/95 backdrop-blur-3xl"
+            className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-black/95 backdrop-blur-3xl"
           >
             <motion.div
-              initial={{ opacity: 0, scale: 0.98, y: 30 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.98, y: 30 }}
-              className="relative max-w-5xl w-full bg-[#0a0a0a] border border-white/10 p-8 md:p-16 rounded-[2rem] overflow-y-auto max-h-[90vh]"
+              initial={{ scale: 0.95, opacity: 0, y: 30 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.95, opacity: 0, y: 30 }}
+              className="relative max-w-5xl w-full bg-[#0a0a0a] border border-white/10 p-12 md:p-20 rounded-[3rem] shadow-[0_0_100px_rgba(0,0,0,1)] overflow-y-auto max-h-[90vh]"
             >
-              <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-primary to-transparent opacity-50" />
-
-              <button
+              <button 
                 onClick={() => setShowDetails(false)}
-                className="absolute top-6 right-6 p-3 rounded-full bg-white/5 hover:bg-primary hover:text-black transition-all duration-300"
+                className="absolute top-8 right-8 p-4 rounded-full bg-white/5 hover:bg-primary hover:text-black transition-all"
               >
-                <X size={20} />
+                <X className="w-6 h-6" />
               </button>
 
-              <div className="space-y-10">
-                <div className="space-y-4">
-                  <span className="text-primary text-[10px] font-black uppercase tracking-[0.6em]">
-                    Event Details
-                  </span>
-                  <h3 className="text-4xl md:text-6xl font-black uppercase leading-[0.9] tracking-tighter">
-                    {currentSlide.title}
-                  </h3>
-                </div>
+              <div className="grid md:grid-cols-2 gap-20">
+                  <div className="space-y-12">
+                      <div>
+                          <span className="text-primary text-[10px] font-black uppercase tracking-[0.8em] block mb-6">EVENT DETAILS</span>
+                          <h3 className="text-5xl md:text-7xl font-black uppercase tracking-tighter leading-none italic">
+                              {currentSlide.title}
+                          </h3>
+                      </div>
+                      
+                      <div className="p-10 bg-white/5 rounded-3xl border border-white/10 space-y-8 backdrop-blur-md">
+                          <div className="flex items-center gap-6">
+                              <Calendar className="text-primary w-6 h-6" />
+                              <span className="text-xl font-bold tracking-wide uppercase">{currentSlide.day}, {currentSlide.date} {currentSlide.month}</span>
+                          </div>
+                          <div className="flex items-center gap-6">
+                              <Clock className="text-primary w-6 h-6" />
+                              <span className="text-xl font-bold tracking-wide">{currentSlide.time} — FINISH</span>
+                          </div>
+                          <div className="flex items-center gap-6">
+                              <MapPin className="text-primary w-6 h-6" />
+                              <span className="text-xl font-bold tracking-wide uppercase">{currentSlide.location}</span>
+                          </div>
+                      </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4 border-t border-white/5">
-                  <div className="p-4 bg-white/5 rounded-xl border border-white/5">
-                     <span className="text-white/30 text-[9px] uppercase font-black tracking-widest block mb-2">Date</span>
-                     <p className="text-lg font-bold">{currentSlide.day}, {currentSlide.date} {currentSlide.month}</p>
+                      <p className="text-white/40 text-xl leading-relaxed italic font-medium">
+                          "{currentSlide.description}"
+                      </p>
                   </div>
-                  <div className="p-4 bg-white/5 rounded-xl border border-white/5">
-                     <span className="text-white/30 text-[9px] uppercase font-black tracking-widest block mb-2">Time</span>
-                     <p className="text-lg font-bold">{currentSlide.time}</p>
+                  
+                  <div className="flex flex-col justify-end space-y-12">
+                      <div className="relative aspect-[4/5] rounded-[2.5rem] overflow-hidden border border-white/10 bg-black">
+                           {currentSlide.media.endsWith(".mp4") ? (
+                             <video src={currentSlide.media} autoPlay loop muted playsInline className="w-full h-full object-contain" />
+                           ) : (
+                             <Image 
+                               src={`/${currentSlide.media}`} 
+                               alt={currentSlide.title} 
+                               fill 
+                               className="w-full h-full object-contain" 
+                               sizes="(max-width: 768px) 100vw, 400px"
+                             />
+                           )}
+                      </div>
+                      <Button className="w-full h-20 bg-primary hover:bg-white text-black text-[10px] font-black uppercase tracking-[0.4em] rounded-full shadow-[0_20px_50px_rgba(234,179,8,0.2)]">
+                          Reserve Access Pass
+                      </Button>
                   </div>
-                  <div className="p-4 bg-white/5 rounded-xl border border-white/5">
-                     <span className="text-white/30 text-[9px] uppercase font-black tracking-widest block mb-2">Location</span>
-                     <p className="text-lg font-bold">{currentSlide.location}</p>
-                  </div>
-                </div>
-
-                <div className="space-y-4">
-                  <h4 className="text-lg font-bold uppercase tracking-widest text-white">About</h4>
-                  <p className="text-base md:text-lg leading-relaxed text-white/60 font-normal">
-                    {currentSlide.description}
-                  </p>
-                </div>
-
-                <div className="flex gap-4 pt-4">
-                  <Button className="h-12 px-8 bg-primary hover:bg-white text-black font-bold uppercase tracking-widest rounded-full">
-                    Get Tickets
-                  </Button>
-                </div>
               </div>
             </motion.div>
           </motion.div>
@@ -466,9 +481,17 @@ const NewsEventSlider = () => {
       </AnimatePresence>
 
       <style jsx>{`
-        .vertical-text {
-          writing-mode: vertical-rl;
-          transform: rotate(180deg);
+        .bg-radial-gradient {
+          background: radial-gradient(circle at center, var(--tw-gradient-from), var(--tw-gradient-to));
+        }
+        .transform-style-3d {
+          transform-style: preserve-3d;
+        }
+        .rotateY-90 {
+          transform: rotateY(90deg);
+        }
+        .rotateX-90 {
+          transform: rotateX(90deg);
         }
       `}</style>
     </section>

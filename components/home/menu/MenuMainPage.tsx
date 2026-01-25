@@ -1,119 +1,188 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import Image from "next/image";
-import { ArrowRight } from "lucide-react";
-import { Button } from "@/shadcn/ui/button";
-import { useEffect } from "react";
-import { useBackground } from "@/components/BackgroundProvider";
+import { ArrowUpRight } from "lucide-react";
+import Link from "next/link";
+import gsap from "gsap";
 
 type MenuCategory = {
+  id: string;
   title: string;
+  subtitle: string;
   description: string;
-  items: string;
   image: string;
 };
 
 const menuCategories: MenuCategory[] = [
   {
-    title: "Coffee",
-    description: "Artisan brews crafted from premium single-origin beans",
-    items: "12 ITEMS",
+    id: "01",
+    title: "KOPI ADIKARYA",
+    subtitle: "Artisan Brews",
+    description: "Seduhan yang dikurasi dari biji kopi pilihan asal tunggal dengan profil rasa yang kompleks.",
     image: "/asset/nathan-dumlao-dAYJfrtVjh0-unsplash (1).jpg",
   },
   {
-    title: "Signature Drinks",
-    description: "Our exclusive cocktails and specialty beverages",
-    items: "8 ITEMS",
+    id: "02",
+    title: "MINUMAN KHAS",
+    subtitle: "Signature Drinks",
+    description: "Eksplorasi rasa unik yang hanya ditemukan di dalam Samadara, memadukan tradisi dan modernitas.",
     image: "/asset/nathan-dumlao-dAYJfrtVjh0-unsplash (1).jpg",
   },
   {
-    title: "Desserts",
-    description: "Sweet indulgences to complete your experience",
-    items: "6 ITEMS",
-    image: "/asset/nathan-dumlao-dAYJfrtVjh0-unsplash (1).jpg",
-  },
-  {
-    title: "Savory",
-    description: "Gourmet bites perfect for any occasion",
-    items: "10 ITEMS",
+    id: "03",
+    title: "KUDAPAN MANIS",
+    subtitle: "Handcrafted Desserts",
+    description: "Sentuhan manis sebagai penutup perjalanan rasa Anda, dibuat segar setiap hari oleh artisan kami.",
     image: "/asset/nathan-dumlao-dAYJfrtVjh0-unsplash (1).jpg",
   },
 ];
 
 export default function MainMenuPage() {
-  const { setBgColor } = useBackground();
+  const containerRef = useRef(null);
+  const cardRefs = useRef<(HTMLAnchorElement | null)[]>([]);
 
   useEffect(() => {
-    setBgColor("#0a0a0a");
-  }, [setBgColor]);
+    const ctx = gsap.context(() => {
+      // Header Animation
+      gsap.from(".header-reveal", {
+        y: 40,
+        opacity: 0,
+        duration: 1,
+        stagger: 0.1,
+        ease: "power3.out"
+      });
+
+      // Cards Entrance - Slide Up & Fade
+      gsap.from(cardRefs.current, {
+        y: 150,
+        opacity: 0,
+        duration: 1.5,
+        stagger: 0.2,
+        ease: "expo.out",
+        delay: 0.3
+      });
+    }, containerRef);
+
+    return () => ctx.revert();
+  }, []);
+
+  const handleHover = (index: number, isEntering: boolean) => {
+    const card = cardRefs.current[index];
+    if (!card) return;
+
+    const content = card.querySelector(".card-content");
+    const line = card.querySelector(".decorative-line");
+
+    if (isEntering) {
+      gsap.to(card, { 
+        y: -15, 
+        backgroundColor: "rgba(212, 175, 55, 0.05)",
+        duration: 0.5, 
+        ease: "power2.out" 
+      });
+      gsap.to(line, { width: "100%", duration: 0.5, ease: "power2.inOut" });
+      gsap.to(content, { y: -5, duration: 0.4 });
+    } else {
+      gsap.to(card, { 
+        y: 0, 
+        backgroundColor: "transparent",
+        duration: 0.5, 
+        ease: "power2.out" 
+      });
+      gsap.to(line, { width: "40px", duration: 0.5, ease: "power2.inOut" });
+      gsap.to(content, { y: 0, duration: 0.4 });
+    }
+  };
+
   return (
-    <div className="relative">
-      <div className="absolute top-0 left-0 right-0 h-8 bg-gradient-to-b from-[#0a0a0a] to-transparent pointer-events-none z-20" />
-      <section className="py-24 bg-transparent text-white">
-        <div className="container mx-auto px-4 max-w-6xl">
-          {/* Header */}
-          <div className="text-center mb-16">
-            <p className="text-[10px] md:text-xs tracking-[0.3em] text-[#C5A02E] font-semibold mb-4">
-              TASTE THE EXPERIENCE
-            </p>
-            <h2 className="text-5xl md:text-6xl font-serif font-light mb-4">
-              Our{" "}
-              <span className="text-[#C5A02E] font-semibold italic">Menu</span>
-            </h2>
-          </div>
+    <section ref={containerRef} className="py-40 bg-[#080808] text-champagne relative overflow-hidden">
+      
+      {/* Background Decor */}
+      <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-gold/5 blur-[120px] rounded-full -z-10" />
 
-          {/* Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {menuCategories.map((menu, index) => (
-              <div
-                key={`${menu.title}-${index}`}
-                className="group relative h-[300px] md:h-[350px] overflow-hidden rounded-2xl cursor-pointer"
-              >
-                {/* Image with dark overlay */}
-                <Image
-                  src={menu.image || "/images/menu-fallback.jpg"}
-                  alt={menu.title}
-                  fill
-                  sizes="(min-width: 768px) 50vw, 100vw"
-                  className="object-cover transition-transform duration-700 group-hover:scale-110"
+      <div className="container mx-auto px-6 md:px-12">
+        
+        {/* Editorial Header */}
+        <div className="flex flex-col mb-32 space-y-4">
+          <span className="header-reveal text-gold text-[10px] font-black uppercase tracking-[0.8em]">
+            THE COLLECTION
+          </span>
+          <h2 className="header-reveal text-7xl md:text-[10rem] font-serif font-black italic tracking-tighter leading-[0.8]">
+            Palet <span className="text-gold">Rasa.</span>
+          </h2>
+        </div>
+
+        {/* Long Card Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
+          {menuCategories.map((category, index) => (
+            <Link 
+              href="/menu" 
+              key={category.id}
+              ref={(el) => { cardRefs.current[index] = el; }}
+              onMouseEnter={() => handleHover(index, true)}
+              onMouseLeave={() => handleHover(index, false)}
+              className="group flex flex-col relative"
+            >
+              {/* Image Container - Aspect Ratio 2:3 (Portrait) */}
+              <div className="relative aspect-[2/3] w-full overflow-hidden rounded-sm bg-[#111]">
+                <Image 
+                  src={category.image} 
+                  alt={category.title} 
+                  fill 
+                  priority
+                  className="object-cover object-top transition-transform duration-1000 group-hover:grayscale-0 grayscale-[0.3]"
+                  sizes="(max-width: 768px) 100vw, 33vw"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent group-hover:from-black/95 transition-colors duration-500" />
-
-                {/* Content Overlay */}
-                <div className="absolute inset-0 p-8 flex flex-col justify-end">
-                  <div className="flex items-end justify-between">
-                    <div className="max-w-[70%]">
-                      <h3 className="text-2xl md:text-3xl font-bold mb-2 group-hover:text-[#C5A02E] transition-colors">
-                        {menu.title}
-                      </h3>
-                      <p className="text-sm text-gray-400 font-light opacity-90 line-clamp-2">
-                        {menu.description}
-                      </p>
-                    </div>
-
-                    <div className="flex flex-col items-end gap-3">
-                      <span className="text-[10px] tracking-wider text-[#C5A02E] font-bold">
-                        {menu.items}
-                      </span>
-                      <div className="w-10 h-10 border border-[#C5A02E]/30 rounded-full flex items-center justify-center bg-black/20 backdrop-blur-sm group-hover:bg-[#C5A02E] group-hover:border-[#C5A02E] transition-all duration-300">
-                        <ArrowRight className="w-4 h-4 text-[#C5A02E] group-hover:text-black transition-colors" />
-                      </div>
-                    </div>
-                  </div>
+                
+                {/* Index Overlay */}
+                <div className="absolute top-8 left-8">
+                  <span className="text-4xl font-serif italic font-black text-gold opacity-50">
+                    {category.id}
+                  </span>
                 </div>
               </div>
-            ))}
-          </div>
 
-          {/* View Full Menu CTA */}
-          <div className="text-center mt-20">
-            <button className="group relative px-10 py-4 bg-gradient-to-r from-[#C5A02E] to-[#E5C158] rounded-lg text-black font-bold flex items-center gap-3 mx-auto transition-transform hover:scale-105 active:scale-95 shadow-[0_10px_30px_rgba(197,160,46,0.3)]">
-              View Full Menu
-              <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-            </button>
-          </div>
+              {/* Content Section - Bottom */}
+              <div className="card-content pt-10 pb-6 flex flex-col space-y-4 transition-transform duration-500">
+                <div className="space-y-1">
+                  <span className="text-[10px] font-bold tracking-[0.4em] text-gold uppercase">
+                    {category.subtitle}
+                  </span>
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-3xl font-serif font-bold tracking-tight">
+                      {category.title}
+                    </h3>
+                    <ArrowUpRight className="w-5 h-5 text-gold opacity-0 group-hover:opacity-100 transition-all duration-300" />
+                  </div>
+                </div>
+                
+                {/* Animated Line */}
+                <div className="decorative-line h-[1px] bg-gold/30 w-[40px]" />
+
+                <p className="text-sm text-champagne/50 leading-relaxed max-w-[90%]">
+                  {category.description}
+                </p>
+              </div>
+
+              {/* Fine Border Detail */}
+              <div className="absolute -inset-4 border border-gold/0 group-hover:border-gold/10 transition-colors duration-500 pointer-events-none" />
+            </Link>
+          ))}
         </div>
-      </section>
-    </div>
+
+        {/* Footer CTA */}
+        <div className="mt-32 flex justify-center">
+          <Link href="/menu" className="group flex flex-col items-center space-y-4">
+            <span className="text-[10px] font-black tracking-[0.5em] text-gold uppercase">
+              Lihat Semua Koleksi
+            </span>
+            <div className="w-12 h-12 rounded-full border border-gold/20 flex items-center justify-center group-hover:bg-gold transition-all duration-700">
+               <ArrowUpRight className="w-5 h-5 text-gold group-hover:text-black" />
+            </div>
+          </Link>
+        </div>
+      </div>
+    </section>
   );
 }
