@@ -1,0 +1,44 @@
+Seeding data...
+(node:26688) Warning: SECURITY WARNING: The SSL modes 'prefer', 'require', and 'verify-ca' are treated as aliases for 'verify-full'.
+In the next major version (pg-connection-string v3.0.0 and pg v9.0.0), these modes will adopt standard libpq semantics, which have weaker security guarantees.
+
+To prepare for this change:
+- If you want the current behavior, explicitly use 'sslmode=verify-full'
+- If you want libpq compatibility now, use 'uselibpqcompat=true&sslmode=require'
+
+See https://www.postgresql.org/docs/current/libpq-ssl.html for libpq SSL mode definitions.
+(Use `node --trace-warnings ...` to show where the warning was created)
+PrismaClientKnownRequestError: 
+Invalid `prisma.news.deleteMany()` invocation in
+C:\Users\LENOVO\Desktop\samadara\prisma\seed.ts:19:21
+
+  16 console.log('Seeding data...')
+  17 
+  18 // Clear existing data
+→ 19 await prisma.news.deleteMany(
+Error opening a TLS connection: self-signed certificate in certificate chain
+    at qr.handleRequestError (C:\Users\LENOVO\Desktop\samadara\node_modules\@prisma\client\src\runtime\RequestHandler.ts:228:13)
+    at qr.handleAndLogRequestError (C:\Users\LENOVO\Desktop\samadara\node_modules\@prisma\client\src\runtime\RequestHandler.ts:174:12)
+    at qr.request (C:\Users\LENOVO\Desktop\samadara\node_modules\@prisma\client\src\runtime\RequestHandler.ts:143:12)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async a (C:\Users\LENOVO\Desktop\samadara\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:805:24)
+    at async main (C:\Users\LENOVO\Desktop\samadara\prisma\seed.ts:19:3) {
+  code: 'P1011',
+  meta: {
+    modelName: 'News',
+    driverAdapterError: DriverAdapterError: TlsConnectionError
+        at PrismaPgAdapter.onError (file:///C:/Users/LENOVO/Desktop/samadara/node_modules/@prisma/adapter-pg/dist/index.mjs:651:11)
+        at PrismaPgAdapter.performIO (file:///C:/Users/LENOVO/Desktop/samadara/node_modules/@prisma/adapter-pg/dist/index.mjs:646:12)
+        at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+        at async PrismaPgAdapter.executeRaw (file:///C:/Users/LENOVO/Desktop/samadara/node_modules/@prisma/adapter-pg/dist/index.mjs:605:13)
+        at async <anonymous> (C:\Users\LENOVO\Desktop\samadara\node_modules\@prisma\client-engine-runtime\src\tracing.ts:68:22)
+        at async fr (C:\Users\LENOVO\Desktop\samadara\node_modules\@prisma\client-engine-runtime\src\tracing.ts:56:10)
+        at async e.interpretNode (C:\Users\LENOVO\Desktop\samadara\node_modules\@prisma\client-engine-runtime\src\interpreter\query-interpreter.ts:172:18)
+        at async e.interpretNode (C:\Users\LENOVO\Desktop\samadara\node_modules\@prisma\client-engine-runtime\src\interpreter\query-interpreter.ts:276:41)
+        at async e.run (C:\Users\LENOVO\Desktop\samadara\node_modules\@prisma\client-engine-runtime\src\interpreter\query-interpreter.ts:96:23)
+        at async e.execute (C:\Users\LENOVO\Desktop\samadara\node_modules\@prisma\client\src\runtime\core\engines\client\LocalExecutor.ts:81:12) {
+      cause: [Object]
+    }
+  },
+  clientVersion: '7.2.0'
+}
